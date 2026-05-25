@@ -1,0 +1,26 @@
+[Unit]
+Description=WAS Manager — IBM WebSphere Management Console
+After=network.target
+
+[Service]
+Type=simple
+User=wasmanager
+Group=wasmanager
+WorkingDirectory=/opt/was-manager
+Environment="FLASK_ENV=production"
+EnvironmentFile=/opt/was-manager/.env
+ExecStart=/opt/was-manager/venv/bin/gunicorn \
+    --workers 4 \
+    --bind 0.0.0.0:5000 \
+    --timeout 310 \
+    --access-logfile /var/log/was-manager/access.log \
+    --error-logfile /var/log/was-manager/error.log \
+    wsgi:app
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=was-manager
+
+[Install]
+WantedBy=multi-user.target

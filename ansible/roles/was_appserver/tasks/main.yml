@@ -1,0 +1,59 @@
+---
+# ansible/roles/was_appserver/tasks/start.yml
+- name: Verify WAS profile exists
+  stat:
+    path: "{{ was_base }}/profiles/{{ was_profile }}"
+  register: profile_stat
+
+- name: Fail if profile not found
+  fail:
+    msg: "WAS Profile '{{ was_profile }}' not found at {{ was_base }}/profiles/{{ was_profile }}"
+  when: not profile_stat.stat.exists
+
+- name: Start WAS Application Server
+  shell: >
+    {{ was_base }}/profiles/{{ was_profile }}/bin/startServer.sh
+    {{ was_server_name }}
+    -profileName {{ was_profile }}
+  register: start_result
+  become_user: "{{ was_os_user }}"
+
+- name: Display start output
+  debug:
+    var: start_result.stdout_lines
+
+---
+# ansible/roles/was_appserver/tasks/stop.yml
+- name: Stop WAS Application Server
+  shell: >
+    {{ was_base }}/profiles/{{ was_profile }}/bin/stopServer.sh
+    {{ was_server_name }}
+    -profileName {{ was_profile }}
+    -username {{ was_admin_user }}
+    -password {{ was_admin_pass }}
+  register: stop_result
+  become_user: "{{ was_os_user }}"
+  ignore_errors: yes
+
+- name: Display stop output
+  debug:
+    var: stop_result.stdout_lines
+
+---
+# ansible/roles/was_appserver/tasks/status.yml
+- name: Check WAS server status
+  shell: >
+    {{ was_base }}/profiles/{{ was_profile }}/bin/serverStatus.sh -all
+    -profileName {{ was_profile }} 2>&1 || true
+  register: status_result
+  become_user: "{{ was_os_user }}"
+
+- name: Check running WAS JVM processes
+  shell: "ps -ef | grep '[J]ava.*WebSphere' | awk '{print $2, $NF}'"
+  register: jvm_procs
+
+- name: Display status
+  debug:
+    msg:
+      - "serverStatus output: {{ status_result.stdout_lines }}"
+      - "Running JVM PIDs: {{ jvm_procs.stdout_lines }}"

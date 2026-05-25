@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Certificates — WAS Manager{% endblock %}
+{% block page_title %}Certificate Verification{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <div class="card-title">VERIFY trust.p12 CERTIFICATE</div>
+        <div class="form-row">
+            <label class="form-label">TARGET HOST</label>
+            <input type="text" id="cert-server" class="form-input" placeholder="hostname or IP"
+                   value="{{ request.args.get('server', '') }}">
+        </div>
+        <div class="form-row">
+            <label class="form-label">PROFILE NAME</label>
+            <input type="text" id="cert-profile" class="form-input" placeholder="AppSrv01" value="AppSrv01">
+        </div>
+        <div class="form-row">
+            <label class="form-label">TRUST STORE PATH (leave blank for default)</label>
+            <input type="text" id="cert-path" class="form-input"
+                   placeholder="/opt/IBM/WebSphere/AppServer/profiles/AppSrv01/etc/trust.p12">
+        </div>
+        <div class="form-row">
+            <label class="form-label">KEYSTORE PASSWORD</label>
+            <input type="password" id="cert-pass" class="form-input" placeholder="WebAS" value="WebAS">
+        </div>
+        <button class="btn btn-primary" onclick="verifyCert(this)" style="margin-top:8px">🔐 Verify Certificates</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title">CERTIFICATE INFO</div>
+        <div style="font-size:12px;font-family:var(--mono);color:var(--text-dim);line-height:2;margin-bottom:16px">
+            <div>Trust store: <span style="color:var(--accent)">$PROFILE/etc/trust.p12</span></div>
+            <div>Key store: <span style="color:var(--accent)">$PROFILE/etc/key.p12</span></div>
+            <div>Default password: <span style="color:var(--accent)">WebAS</span></div>
+        </div>
+        <div class="output-block" style="font-size:11px">
+keytool -list -v \
+  -keystore trust.p12 \
+  -storetype PKCS12 \
+  -storepass WebAS
+
+# Check expiry
+keytool -list -v \
+  -keystore trust.p12 | grep "Valid from"
+        </div>
+        <div style="margin-top:14px">
+            <div style="display:flex;gap:8px">
+                <span class="badge badge-green">VALID</span>
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text-dim)">&gt; 30 days remaining</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+                <span class="badge badge-yellow">EXPIRING SOON</span>
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text-dim)">Within 30 days</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+                <span class="badge badge-red">EXPIRED</span>
+                <span style="font-size:11px;font-family:var(--mono);color:var(--text-dim)">Past expiry date</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="cert-results">
+    <div style="text-align:center;padding:40px;color:var(--text-muted)">
+        <div style="font-size:36px;margin-bottom:12px">🔐</div>
+        <div style="font-family:var(--mono);font-size:12px">Enter server details and click Verify to inspect certificates</div>
+    </div>
+</div>
+{% endblock %}

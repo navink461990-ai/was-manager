@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}App Server Control — WAS Manager{% endblock %}
+{% block page_title %}App Server Control{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <!-- App Server Control -->
+    <div class="card">
+        <div class="card-title">IBM WEBSPHERE APPLICATION SERVER</div>
+        <div class="form-row">
+            <label class="form-label">TARGET HOST</label>
+            <input type="text" id="as-server" class="form-input" placeholder="hostname or IP"
+                   value="{{ request.args.get('server', '') }}">
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label class="form-label">PROFILE NAME</label>
+                <input type="text" id="as-profile" class="form-input" placeholder="AppSrv01" value="AppSrv01">
+            </div>
+            <div class="form-row">
+                <label class="form-label">CELL NAME (optional)</label>
+                <input type="text" id="as-cell" class="form-input" placeholder="wasCell01">
+            </div>
+        </div>
+
+        <div style="margin-bottom:10px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:11px;font-family:var(--mono);color:var(--text-dim)">Last result:</span>
+            <span id="as-status" class="badge badge-blue">● PENDING</span>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-success" onclick="appServerAction('start', this)">▶ Start</button>
+            <button class="btn btn-danger" onclick="appServerAction('stop', this)">■ Stop</button>
+            <button class="btn btn-warning" onclick="appServerAction('restart', this)">↺ Restart</button>
+        </div>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text-muted);margin-bottom:8px">ANSIBLE COMMANDS USED</div>
+            <div class="output-block" style="max-height:120px;font-size:11px">
+startServer.sh &lt;server_name&gt; -profileName &lt;profile&gt;
+stopServer.sh &lt;server_name&gt; -profileName &lt;profile&gt; -username wasadmin -password ***
+            </div>
+        </div>
+    </div>
+
+    <!-- Web Server Control -->
+    <div class="card">
+        <div class="card-title">IBM HTTP SERVER (IHS / WEB SERVER)</div>
+        <div class="form-row">
+            <label class="form-label">TARGET HOST</label>
+            <input type="text" id="ws-server" class="form-input" placeholder="hostname or IP"
+                   value="{{ request.args.get('server', '') }}">
+        </div>
+        <div class="form-row">
+            <label class="form-label">WEB SERVER NAME</label>
+            <input type="text" id="ws-name" class="form-input" placeholder="webserver1" value="webserver1">
+        </div>
+
+        <div style="margin-bottom:10px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:11px;font-family:var(--mono);color:var(--text-dim)">Last result:</span>
+            <span id="ws-status" class="badge badge-blue">● PENDING</span>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-success" onclick="webServerAction('start', this)">▶ Start</button>
+            <button class="btn btn-danger" onclick="webServerAction('stop', this)">■ Stop</button>
+            <button class="btn btn-warning" onclick="webServerAction('restart', this)">↺ Restart</button>
+        </div>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text-muted);margin-bottom:8px">ANSIBLE COMMANDS USED</div>
+            <div class="output-block" style="max-height:120px;font-size:11px">
+apachectl start   # or via wsadmin
+apachectl stop
+apachectl restart
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Banner -->
+<div class="card" style="border-color:rgba(0,212,255,0.2);background:rgba(0,212,255,0.03)">
+    <div style="font-size:11px;font-family:var(--mono);color:var(--text-dim);line-height:1.8">
+        <span style="color:var(--accent)">ℹ</span>
+        All actions are executed via Ansible playbooks on the jump server targeting the remote WAS host.
+        Output is streamed back and displayed in the result modal. Ensure the Ansible inventory includes the target host.
+    </div>
+</div>
+{% endblock %}

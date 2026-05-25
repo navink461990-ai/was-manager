@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Server Search — WAS Manager{% endblock %}
+{% block page_title %}Server Search{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">SEARCH SERVER</div>
+    <form method="GET" action="/search" style="display:flex;gap:0;max-width:600px">
+        <input type="text" name="server" class="search-input" placeholder="Hostname or IP address..."
+               value="{{ server_name or '' }}" style="border-radius:4px 0 0 4px">
+        <button type="submit" class="search-btn">⊙ SEARCH</button>
+    </form>
+    <p style="font-size:11px;color:var(--text-dim);margin-top:10px;font-family:var(--mono)">
+        Enter the target server hostname or IP. The system will run Ansible ping and WAS status checks.
+    </p>
+</div>
+
+{% if server_name %}
+<div class="server-status-panel">
+    <div class="server-status-header">
+        <span class="server-hostname">{{ server_name }}</span>
+        <div style="display:flex;gap:10px;align-items:center">
+            {% if linux_status and linux_status.reachable %}
+            <span class="badge badge-green">● REACHABLE</span>
+            {% else %}
+            <span class="badge badge-red">● UNREACHABLE</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="server-status-grid">
+        <!-- Linux Server Status -->
+        <div class="server-status-section">
+            <div class="section-title">Linux Server Status</div>
+            {% if linux_status %}
+            <div class="metric-row">
+                <span class="metric-key">Reachable</span>
+                <span class="metric-val">
+                    {% if linux_status.reachable %}
+                    <span class="badge badge-green" style="font-size:9px">YES</span>
+                    {% else %}
+                    <span class="badge badge-red" style="font-size:9px">NO</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-key">OS</span>
+                <span class="metric-val">{{ linux_status.os or '—' }}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-key">Memory Total</span>
+                <span class="metric-val">{% if linux_status.memory_total_mb %}{{ linux_status.memory_total_mb }} MB{% else %}—{% endif %}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-key">Memory Free</span>
+                <span class="metric-val">{% if linux_status.memory_free_mb %}{{ linux_status.memory_free_mb }} MB{% else %}—{% endif %}</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-key">CPU Cores</span>
+                <span class="metric-val">{{ linux_status.cpu_cores or '—' }}</span>
+            </div>
+            {% else %}
+            <div style="color:var(--text-dim);font-family:var(--mono);font-size:12px">No data returned</div>
+            {% endif %}
+        </div>
+
+        <!-- WAS Status -->
+        <div class="server-status-section">
+            <div class="section-title">WebSphere App Server Status</div>
+            {% if was_status %}
+                {% if was_status.app_servers %}
+                <div style="margin-bottom:10px">
+                    <div style="font-size:9px;font-family:var(--mono);color:var(--text-muted);letter-spacing:0.08em;margin-bottom:6px">APPLICATION SERVERS</div>
+                    {% for s in was_status.app_servers %}
+                    <div class="metric-row">
+                        <span class="metric-key">{{ s.name[:30] }}</span>
+                        <span class="metric-val">
+                            <span class="badge {% if s.status == 'STARTED' %}badge-green{% else %}badge-red{% endif %}" style="font-size:9px">{{ s.status }}</span>
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="color:var(--text-dim);font-family:var(--mono);font-size:12px;margin-bottom:8px">
+                    Run playbook to check WAS status
+                </div>
+                {% endif %}
+            {% endif %}
+            <div style="margin-top:14px">
+                <a href="/appserver?server={{ server_name }}" class="btn btn-success" style="font-size:11px">▶ Control App Server</a>
+                <a href="/logs?server={{ server_name }}" class="btn" style="font-size:11px;margin-top:8px">≡ Analyze Logs</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions for this server -->
+<div class="card">
+    <div class="card-title">ACTIONS FOR {{ server_name }}</div>
+    <div class="quick-actions">
+        <a href="/appserver?server={{ server_name }}" class="quick-action-btn">
+            <span class="quick-action-icon">▶</span>
+            <span class="quick-action-label">APP SERVER</span>
+        </a>
+        <a href="/webserver?server={{ server_name }}" class="quick-action-btn">
+            <span class="quick-action-icon">🌐</span>
+            <span class="quick-action-label">WEB SERVER</span>
+        </a>
+        <a href="/backup?server={{ server_name }}" class="quick-action-btn">
+            <span class="quick-action-icon">◎</span>
+            <span class="quick-action-label">BACKUP</span>
+        </a>
+        <a href="/fixpack?server={{ server_name }}" class="quick-action-btn">
+            <span class="quick-action-icon">⬆</span>
+            <span class="quick-action-label">FIXPACK</span>
+        </a>
+        <a href="/logs?server={{ server_name }}" class="quick-action-btn">
+            <span class="quick-action-icon">≡</span>
+            <span class="quick-action-label">LOGS</span>
+        </a>
+        <a href="/certificate?server={{ server_name }}" class="quick-action-btn">
+            <span class="quick-action-icon">🔐</span>
+            <span class="quick-action-label">CERTS</span>
+        </a>
+    </div>
+</div>
+
+{% if was_raw %}
+<div class="card">
+    <div class="card-title">RAW ANSIBLE OUTPUT</div>
+    <div class="output-block">{{ was_raw.stdout or 'No output' }}
+{% if was_raw.stderr %}
+--- STDERR ---
+{{ was_raw.stderr }}
+{% endif %}</div>
+</div>
+{% endif %}
+
+{% else %}
+<div style="text-align:center;padding:60px;color:var(--text-muted)">
+    <div style="font-size:48px;margin-bottom:16px">⊙</div>
+    <div style="font-family:var(--mono);font-size:14px;margin-bottom:8px">Enter a server hostname to begin</div>
+    <div style="font-size:12px">Ansible will ping the host and check WebSphere status</div>
+</div>
+{% endif %}
+{% endblock %}

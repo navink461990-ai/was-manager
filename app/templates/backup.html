@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Backup — WAS Manager{% endblock %}
+{% block page_title %}Profile Backup{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    <div class="card">
+        <div class="card-title">BACKUP WAS PROFILE</div>
+        <div class="form-row">
+            <label class="form-label">TARGET HOST</label>
+            <input type="text" id="bk-server" class="form-input" placeholder="hostname or IP"
+                   value="{{ request.args.get('server', '') }}">
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label class="form-label">PROFILE NAME</label>
+                <input type="text" id="bk-profile" class="form-input" placeholder="AppSrv01" value="AppSrv01">
+            </div>
+            <div class="form-row">
+                <label class="form-label">BACKUP LABEL</label>
+                <input type="text" id="bk-label" class="form-input" placeholder="auto-generated">
+            </div>
+        </div>
+        <div class="form-row">
+            <label class="form-label">BACKUP DIRECTORY ON REMOTE HOST</label>
+            <input type="text" id="bk-dir" class="form-input" placeholder="/opt/backups/websphere" value="/opt/backups/websphere">
+        </div>
+        <button class="btn btn-primary" onclick="runBackup(this)" style="margin-top:8px">◎ Run Backup</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title">HOW BACKUP WORKS</div>
+        <div style="font-size:12px;font-family:var(--mono);color:var(--text-dim);line-height:2">
+            <div>1. Ansible SSH to target server</div>
+            <div>2. Run <span style="color:var(--accent)">backupConfig.sh</span> on WAS profile</div>
+            <div>3. Archive profile dir with <span style="color:var(--accent)">manageprofiles.sh</span></div>
+            <div>4. Compress and store in backup dir</div>
+            <div>5. Report backup file path</div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text-muted);margin-bottom:8px">COMMAND REFERENCE</div>
+            <div class="output-block" style="font-size:11px">
+backupConfig.sh /opt/backups/websphere/AppSrv01_20240101.zip
+  -profileName AppSrv01
+
+manageprofiles.sh -backupProfile
+  -profileName AppSrv01
+  -backupFile /opt/backups/AppSrv01.zip
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

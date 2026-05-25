@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — WAS Manager{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="grid-4" style="margin-bottom:24px">
+    <div class="stat-card accent">
+        <div class="stat-label">MANAGED SERVERS</div>
+        <div class="stat-value">—</div>
+        <div class="stat-sub">Search to discover</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-label">PLAYBOOKS READY</div>
+        <div class="stat-value">8</div>
+        <div class="stat-sub">Ansible automation</div>
+    </div>
+    <div class="stat-card yellow">
+        <div class="stat-label">JUMP SERVER</div>
+        <div class="stat-value" style="font-size:16px;padding-top:6px">ONLINE</div>
+        <div class="stat-sub">Flask &amp; Ansible ready</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">CONSOLE VERSION</div>
+        <div class="stat-value" style="font-size:16px;padding-top:6px">1.0.0</div>
+        <div class="stat-sub">WAS Manager</div>
+    </div>
+</div>
+
+<!-- Quick Search -->
+<div class="card" style="margin-bottom:24px">
+    <div class="card-title">QUICK SERVER LOOKUP</div>
+    <div style="display:flex;gap:0;max-width:560px">
+        <input type="text" id="quick-search-input" class="search-input" placeholder="hostname or IP..." style="border-radius:4px 0 0 4px">
+        <button class="search-btn" onclick="quickSearch()">SEARCH</button>
+    </div>
+    <div id="quick-result" style="margin-top:14px"></div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card" style="margin-bottom:24px">
+    <div class="card-title">QUICK ACTIONS</div>
+    <div class="quick-actions">
+        <a href="/appserver" class="quick-action-btn">
+            <span class="quick-action-icon">▶</span>
+            <span class="quick-action-label">APP SERVER<br>CONTROL</span>
+        </a>
+        <a href="/webserver" class="quick-action-btn">
+            <span class="quick-action-icon">🌐</span>
+            <span class="quick-action-label">WEB SERVER<br>CONTROL</span>
+        </a>
+        <a href="/backup" class="quick-action-btn">
+            <span class="quick-action-icon">◎</span>
+            <span class="quick-action-label">PROFILE<br>BACKUP</span>
+        </a>
+        <a href="/fixpack" class="quick-action-btn">
+            <span class="quick-action-icon">⬆</span>
+            <span class="quick-action-label">FIXPACK<br>INSTALL</span>
+        </a>
+        <a href="/logs" class="quick-action-btn">
+            <span class="quick-action-icon">≡</span>
+            <span class="quick-action-label">LOG<br>ANALYSIS</span>
+        </a>
+        <a href="/certificate" class="quick-action-btn">
+            <span class="quick-action-icon">🔐</span>
+            <span class="quick-action-label">CERT<br>VERIFY</span>
+        </a>
+        <a href="/search" class="quick-action-btn">
+            <span class="quick-action-icon">⊙</span>
+            <span class="quick-action-label">SERVER<br>SEARCH</span>
+        </a>
+    </div>
+</div>
+
+<!-- Ansible Playbooks Reference -->
+<div class="card">
+    <div class="card-title">ANSIBLE PLAYBOOKS INVENTORY</div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>PLAYBOOK</th>
+                <th>PURPOSE</th>
+                <th>VARS REQUIRED</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>was_appserver_start.yml</td><td>Start WAS App Server</td><td>target_host, was_profile</td></tr>
+            <tr><td>was_appserver_stop.yml</td><td>Stop WAS App Server</td><td>target_host, was_profile</td></tr>
+            <tr><td>was_appserver_restart.yml</td><td>Restart WAS App Server</td><td>target_host, was_profile</td></tr>
+            <tr><td>ihs_webserver_start.yml</td><td>Start IHS Web Server</td><td>target_host, webserver_name</td></tr>
+            <tr><td>ihs_webserver_stop.yml</td><td>Stop IHS Web Server</td><td>target_host, webserver_name</td></tr>
+            <tr><td>ihs_webserver_restart.yml</td><td>Restart IHS Web Server</td><td>target_host, webserver_name</td></tr>
+            <tr><td>was_backup_profile.yml</td><td>Backup WAS Profile</td><td>target_host, was_profile, backup_dir</td></tr>
+            <tr><td>was_fixpack_install.yml</td><td>Install WAS Fixpack via imcl</td><td>target_host, fixpack_path, was_home</td></tr>
+            <tr><td>was_log_analysis.yml</td><td>Fetch &amp; analyze WAS logs</td><td>target_host, log_type, tail_lines</td></tr>
+            <tr><td>was_cert_verify.yml</td><td>Verify trust.p12 certificates</td><td>target_host, trust_store_path</td></tr>
+            <tr><td>check_was_status.yml</td><td>Check WAS server status</td><td>target_server</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+async function quickSearch() {
+    const val = document.getElementById('quick-search-input').value.trim();
+    if (!val) return;
+    const div = document.getElementById('quick-result');
+    div.innerHTML = '<span class="loader"></span> Checking...';
+    const r = await fetch('/api/status/quick', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({server_name: val})
+    }).then(r => r.json()).catch(() => ({reachable: false}));
+    div.innerHTML = r.reachable
+        ? `<span class="badge badge-green">● REACHABLE</span> <span style="font-family:var(--mono);font-size:12px;color:var(--text-dim);margin-left:8px">${val}</span> — <a href="/search?server=${encodeURIComponent(val)}" style="color:var(--accent);font-family:var(--mono);font-size:12px">Full status →</a>`
+        : `<span class="badge badge-red">● UNREACHABLE</span> <span style="font-family:var(--mono);font-size:12px;color:var(--text-dim);margin-left:8px">${val}</span>`;
+}
+document.getElementById('quick-search-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') quickSearch();
+});
+</script>
+{% endblock %}

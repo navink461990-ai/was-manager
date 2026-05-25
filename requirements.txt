@@ -1,0 +1,9 @@
+# Web framework
+Flask>=3.0.0
+gunicorn>=21.2.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
+# Ansible — install via OS package manager or pip
+# ansible>=8.0.0

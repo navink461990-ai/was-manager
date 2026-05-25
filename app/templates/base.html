@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}WAS Manager{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">⬡</div>
+            <div class="brand-text">
+                <span class="brand-name">WAS Manager</span>
+                <span class="brand-sub">Jump Server Console</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                <span class="nav-icon">⊞</span> Dashboard
+            </a></li>
+            <li><a href="/search" class="nav-link {% if request.path == '/search' %}active{% endif %}">
+                <span class="nav-icon">⊙</span> Server Search
+            </a></li>
+            <li class="nav-section">App Server</li>
+            <li><a href="/appserver" class="nav-link {% if request.path == '/appserver' %}active{% endif %}">
+                <span class="nav-icon">▶</span> Control
+            </a></li>
+            <li><a href="/backup" class="nav-link {% if request.path == '/backup' %}active{% endif %}">
+                <span class="nav-icon">◎</span> Backup
+            </a></li>
+            <li><a href="/fixpack" class="nav-link {% if request.path == '/fixpack' %}active{% endif %}">
+                <span class="nav-icon">⬆</span> Fixpack
+            </a></li>
+            <li class="nav-section">Monitoring</li>
+            <li><a href="/logs" class="nav-link {% if request.path == '/logs' %}active{% endif %}">
+                <span class="nav-icon">≡</span> Log Analysis
+            </a></li>
+            <li><a href="/certificate" class="nav-link {% if request.path == '/certificate' %}active{% endif %}">
+                <span class="nav-icon">🔐</span> Certificates
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="status-dot online"></span> Jump Server Online
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="topbar">
+            <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            <div class="topbar-right">
+                <span class="timestamp" id="clock"></span>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="content-area">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <div id="output-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="closeModal()"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <span id="modal-title">Output</span>
+                <button onclick="closeModal()" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <pre id="modal-output"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+
+    <script>
+        function updateClock() {
+            document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', {hour12: false});
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>

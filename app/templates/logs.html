@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Log Analysis — WAS Manager{% endblock %}
+{% block page_title %}Log Analysis{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px">
+    <div class="card-title">LOG ANALYSIS PARAMETERS</div>
+    <div class="form-grid">
+        <div class="form-row">
+            <label class="form-label">TARGET HOST</label>
+            <input type="text" id="log-server" class="form-input" placeholder="hostname or IP"
+                   value="{{ request.args.get('server', '') }}">
+        </div>
+        <div class="form-row">
+            <label class="form-label">PROFILE NAME</label>
+            <input type="text" id="log-profile" class="form-input" placeholder="AppSrv01" value="AppSrv01">
+        </div>
+        <div class="form-row">
+            <label class="form-label">LOG TYPE</label>
+            <select id="log-type" class="form-select">
+                <option value="SystemOut">SystemOut.log</option>
+                <option value="SystemErr">SystemErr.log</option>
+                <option value="native_stderr">native_stderr.log</option>
+                <option value="startServer">startServer.log</option>
+                <option value="stopServer">stopServer.log</option>
+                <option value="http_access">HTTP Access Log (IHS)</option>
+                <option value="http_error">HTTP Error Log (IHS)</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label class="form-label">LINES TO ANALYZE</label>
+            <select id="log-lines" class="form-select">
+                <option value="200">Last 200 lines</option>
+                <option value="500" selected>Last 500 lines</option>
+                <option value="1000">Last 1000 lines</option>
+                <option value="5000">Last 5000 lines</option>
+            </select>
+        </div>
+    </div>
+    <button class="btn btn-primary" onclick="analyzeLogs(this)">≡ Analyze Logs</button>
+</div>
+
+<div id="log-results">
+    <div style="text-align:center;padding:40px;color:var(--text-muted)">
+        <div style="font-size:36px;margin-bottom:12px">≡</div>
+        <div style="font-family:var(--mono);font-size:12px">Configure parameters above and click Analyze</div>
+    </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+    <div class="card-title">LOG FILE LOCATIONS</div>
+    <table class="table">
+        <thead>
+            <tr><th>LOG FILE</th><th>PATH</th><th>CONTENT</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>SystemOut.log</td><td>$PROFILE/logs/&lt;server&gt;/SystemOut.log</td><td>Main WAS application output</td></tr>
+            <tr><td>SystemErr.log</td><td>$PROFILE/logs/&lt;server&gt;/SystemErr.log</td><td>Standard error stream</td></tr>
+            <tr><td>native_stderr.log</td><td>$PROFILE/logs/&lt;server&gt;/native_stderr.log</td><td>JVM native errors</td></tr>
+            <tr><td>startServer.log</td><td>$PROFILE/logs/&lt;server&gt;/startServer.log</td><td>Server startup messages</td></tr>
+            <tr><td>stopServer.log</td><td>$PROFILE/logs/&lt;server&gt;/stopServer.log</td><td>Server shutdown messages</td></tr>
+            <tr><td>http_access</td><td>$IHS_HOME/logs/access_log</td><td>IHS HTTP access log</td></tr>
+            <tr><td>http_error</td><td>$IHS_HOME/logs/error_log</td><td>IHS HTTP error log</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

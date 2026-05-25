@@ -1,0 +1,8 @@
+---
+# ansible/roles/was_appserver/defaults/main.yml
+was_base: /opt/IBM/WebSphere/AppServer
+was_profile: AppSrv01
+was_server_name: server1
+was_os_user: wasadmin
+was_admin_user: "{{ lookup('env', 'WAS_ADMIN_USER') | default('wasadmin') }}"
+was_admin_pass: "{{ lookup('env', 'WAS_ADMIN_PASS') | default('wasadmin') }}"

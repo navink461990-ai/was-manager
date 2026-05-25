@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Fixpack — WAS Manager{% endblock %}
+{% block page_title %}Fixpack Installation{% endblock %}
+
+{% block content %}
+<div class="card" style="border-color:rgba(255,171,0,0.3);background:rgba(255,171,0,0.03);margin-bottom:20px">
+    <div style="font-size:12px;font-family:var(--mono);color:var(--yellow)">
+        ⚠ CAUTION: Stop all application and web servers before installing a fixpack. Take a profile backup first.
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-title">FIXPACK INSTALLATION</div>
+        <div class="form-row">
+            <label class="form-label">TARGET HOST</label>
+            <input type="text" id="fp-server" class="form-input" placeholder="hostname or IP"
+                   value="{{ request.args.get('server', '') }}">
+        </div>
+        <div class="form-row">
+            <label class="form-label">FIXPACK FILE PATH (on remote host)</label>
+            <input type="text" id="fp-path" class="form-input" placeholder="/opt/fixpacks/was_fp_9.0.5.15.zip">
+        </div>
+        <div class="form-grid">
+            <div class="form-row">
+                <label class="form-label">WAS HOME</label>
+                <input type="text" id="fp-home" class="form-input" value="/opt/IBM/WebSphere/AppServer">
+            </div>
+            <div class="form-row">
+                <label class="form-label">IMCL PATH</label>
+                <input type="text" id="fp-imcl" class="form-input" value="/opt/IBM/InstallationManager/eclipse/tools/imcl">
+            </div>
+        </div>
+        <button class="btn btn-warning" onclick="installFixpack(this)" style="margin-top:8px">⬆ Install Fixpack</button>
+    </div>
+
+    <div class="card">
+        <div class="card-title">FIXPACK PROCESS</div>
+        <div style="font-size:12px;font-family:var(--mono);color:var(--text-dim);line-height:2">
+            <div>1. Verify servers are stopped</div>
+            <div>2. Upload fixpack to target (if needed)</div>
+            <div>3. Run <span style="color:var(--accent)">imcl install</span> with fixpack package</div>
+            <div>4. Validate installation</div>
+            <div>5. Report version post-install</div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text-muted);margin-bottom:8px">IMCL COMMAND</div>
+            <div class="output-block" style="font-size:11px">
+./imcl install com.ibm.websphere.BASE.v90 \
+  -repositories /opt/fixpacks/was_fp.zip \
+  -installationDirectory /opt/IBM/WebSphere/AppServer \
+  -acceptLicense
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
